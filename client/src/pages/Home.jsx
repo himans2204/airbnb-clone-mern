@@ -1,34 +1,38 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { APP_NAME } from '../config';
 import api from '../services/api';
 import PropertyCard from '../components/PropertyCard';
+import SearchForm from '../components/SearchForm';
 
 function Home() {
-  const [properties, setProperties] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [result, setResult] = useState({ query: null, properties: [], error: '' });
+
+  const queryString = searchParams.toString();
+  const hasFilters = queryString !== '';
+  const loading = result.query !== queryString;
 
   useEffect(() => {
     let ignore = false;
 
     api
-      .get('/properties')
+      .get('/properties', { params: Object.fromEntries(new URLSearchParams(queryString)) })
       .then(({ data }) => {
-        if (!ignore) setProperties(data);
+        if (!ignore) setResult({ query: queryString, properties: data, error: '' });
       })
       .catch((err) => {
         if (!ignore) {
-          setError(err.response?.data?.message || 'Could not load the stays. Please check that the server is running.');
+          const message =
+            err.response?.data?.message || 'Could not load the stays. Please check that the server is running.';
+          setResult({ query: queryString, properties: [], error: message });
         }
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false);
       });
 
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [queryString]);
 
   return (
     <>
@@ -39,20 +43,35 @@ function Home() {
         </p>
       </section>
 
-      <section>
-        <h2 className="mb-4 text-xl font-semibold text-stone-800">Available stays</h2>
+      <SearchForm
+        key={queryString}
+        initialValues={Object.fromEntries(searchParams)}
+        onSearch={(params) => setSearchParams(params)}
+        onClear={() => setSearchParams({})}
+      />
+
+      <section className="mt-8">
+        <h2 className="mb-4 text-xl font-semibold text-stone-800">
+          {hasFilters && !loading && !result.error
+            ? `${result.properties.length} ${result.properties.length === 1 ? 'stay' : 'stays'} found`
+            : 'Available stays'}
+        </h2>
 
         {loading && <p className="text-stone-600">Loading stays...</p>}
 
-        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-
-        {!loading && !error && properties.length === 0 && (
-          <p className="text-stone-600">No stays have been listed yet.</p>
+        {!loading && result.error && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{result.error}</p>
         )}
 
-        {properties.length > 0 && (
+        {!loading && !result.error && result.properties.length === 0 && (
+          <p className="text-stone-600">
+            {hasFilters ? 'No stays match your search.' : 'No stays have been listed yet.'}
+          </p>
+        )}
+
+        {!loading && result.properties.length > 0 && (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {properties.map((property) => (
+            {result.properties.map((property) => (
               <PropertyCard key={property._id} property={property} />
             ))}
           </div>

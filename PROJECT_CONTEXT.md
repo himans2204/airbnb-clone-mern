@@ -129,3 +129,8 @@ Airbnb-inspired booking platform, built as a B.Tech CSE capstone (Module 8). The
 - server/utils/propertyFilters.js (buildPropertyQuery) reads and validates the values and returns a MongoDB filter and a sort order. A value that is not a string (for example a repeated parameter) or a bad value throws an error with status 400.
 - Date filter: properties with a confirmed booking where booking.checkIn < checkOut and booking.checkOut > checkIn are left out. A guest can check in on the day another booking ends, and check out on the day another starts. Pending and cancelled bookings do not block dates.
 - Tests: scripts/testSearch.sh (HTTP, server running), scripts/testAvailability.js (inserts and deletes its own bookings in the database).
+
+## Search form in the client
+- components/SearchForm.jsx has the fields (location, check-in, check-out, guests, property type, min and max price, sort). It checks that both dates are given, that check-out is after check-in and that the minimum price is not above the maximum, then calls onSearch with only the filled fields.
+- pages/Home.jsx keeps the filters in the URL with useSearchParams and sends them to GET /api/properties. The form is given key={queryString}, so it resets when the URL changes (for example after Clear filters). The page keeps one state object { query, properties, error } and treats "loading" as "the stored query is not the current query", which avoids setting state at the start of the effect.
+- The server's 400 messages are shown on the page.
