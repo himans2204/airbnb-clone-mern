@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import Property from '../models/Property.js';
+import Booking from '../models/Booking.js';
 import { uploadImageBuffer, deleteImage } from '../utils/cloudinaryUpload.js';
 import { buildPropertyQuery } from '../utils/propertyFilters.js';
 
@@ -181,7 +182,21 @@ export async function deleteProperty(req, res, next) {
     const property = await findPropertyOr404(req.params.id, res);
     checkOwner(property, req.user, res);
 
+    // Guests with a confirmed booking that has not ended yet must not lose it silently.
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const hasUpcomingBookings = await Booking.exists({
+      property: property._id,
+      status: 'confirmed',
+      checkOut: { $gte: today },
+    });
+    if (hasUpcomingBookings) {
+      res.status(400);
+      throw new Error('This property has upcoming bookings. Cancel them first.');
+    }
+
     await property.deleteOne();
+    await Booking.deleteMany({ property: property._id });
     await removeFromCloudinary(property.images);
 
     res.json({ message: 'Property deleted' });
