@@ -28,7 +28,4 @@ Update PROGRESS.md and NEXT_STEPS.md, record modified files, test results and kn
 See PROGRESS.md. Last updated at the end of project setup.
 
 ## Latest handoff note
-Milestone 7 (search and filters) is complete and tested. Start with the decision at the top of NEXT_STEPS.md (how bookings are confirmed), then the Milestone 8 steps. The student prefers small, easy steps, one at a time, short replies, and no viva talking points. Helper scripts are written for the student to download and run (for example bash ~/Downloads/script.sh from the project root), each tested in a temporary folder first and with a guard that stops it outside the project root. Never read or print server/.env or client/.env.
-
-## Note on Milestone 8
-The booking backend (instant booking) is complete and tested with server/scripts/testBookings.sh. The booking pages in the client are in progress. Check git status and NEXT_STEPS.md (Milestone 8, step 6 onward).
+Milestone 8 (bookings) is complete and tested. Start with step 1 in NEXT_STEPS.md (Milestone 9, account management). The student prefers small, easy steps, one at a time, short replies, and no viva talking points. Helper scripts are written for the student to download and run (for example bash ~/Downloads/script.sh from the project root), each tested in a temporary folder first and with a guard that stops it outside the project root. Never read or print server/.env or client/.env.

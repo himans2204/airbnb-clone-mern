@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../services/api';
+import BookingBox from '../components/BookingBox';
 
 function PropertyDetails() {
   const { id } = useParams();
@@ -81,6 +82,8 @@ function PropertyDetails() {
       <p className="mt-4 text-xl text-brand-700">
         <span className="font-bold">₹{property.pricePerNight.toLocaleString('en-IN')}</span> / night
       </p>
+
+      <BookingBox property={property} />
 
       <h2 className="mt-6 text-lg font-semibold text-stone-800">About this place</h2>
       <p className="mt-2 whitespace-pre-line text-stone-700">{property.description}</p>

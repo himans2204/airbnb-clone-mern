@@ -134,3 +134,14 @@ Airbnb-inspired booking platform, built as a B.Tech CSE capstone (Module 8). The
 - components/SearchForm.jsx has the fields (location, check-in, check-out, guests, property type, min and max price, sort). It checks that both dates are given, that check-out is after check-in and that the minimum price is not above the maximum, then calls onSearch with only the filled fields.
 - pages/Home.jsx keeps the filters in the URL with useSearchParams and sends them to GET /api/properties. The form is given key={queryString}, so it resets when the URL changes (for example after Clear filters). The page keeps one state object { query, properties, error } and treats "loading" as "the stored query is not the current query", which avoids setting state at the start of the effect.
 - The server's 400 messages are shown on the page.
+
+## Bookings
+- Decision: instant booking. A booking is confirmed when it is created. The guest or the host can cancel it. The model's pending status is not used.
+- POST /api/bookings (any logged-in user) takes propertyId, checkIn, checkOut (YYYY-MM-DD) and guests. It rejects bad dates, dates in the past, more guests than maxGuests, and a host booking their own property. It returns 409 when a confirmed booking overlaps. totalPrice = nights x pricePerNight.
+- Overlap rule: a confirmed booking overlaps when booking.checkIn < newCheckOut and booking.checkOut > newCheckIn. Checking in on the day another booking ends, or out on the day another starts, is allowed.
+- Two guests booking at the same moment: after creating, the controller looks for an overlapping confirmed booking with a smaller _id. If one exists, the new booking is deleted and the guest gets 409, so only the first stays.
+- GET /api/bookings/mine (guest view), GET /api/bookings/host (host only, with guest name and email), PATCH /api/bookings/:id/cancel (the guest or the host of the property; not for past or already cancelled bookings).
+- A property with upcoming confirmed bookings cannot be deleted (400). When it is deleted, its bookings are deleted too.
+- The date filter in the search (Milestone 7) uses these bookings.
+- Client: components/BookingBox.jsx (on the property page: login prompt, own-property message, dates, guests, nights and total, server errors), components/BookingItem.jsx, hooks/useApiData.js (loads a list and tracks loading and error), and the Dashboard sections My bookings, Bookings on my properties and My listings.
+- server/scripts/testBookings.sh checks all of this. Run it inside server/ while the server is running: bash scripts/testBookings.sh
