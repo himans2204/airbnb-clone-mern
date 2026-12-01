@@ -30,6 +30,13 @@ function AuthProvider({ children }) {
     saveSession(data);
   }
 
+  // Used after the account details change. The token stays the same.
+  function updateUser(newData) {
+    const updated = { ...user, ...newData };
+    localStorage.setItem('user', JSON.stringify(updated));
+    setUser(updated);
+  }
+
   function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -37,7 +44,7 @@ function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, updateUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -28,4 +28,4 @@ Update PROGRESS.md and NEXT_STEPS.md, record modified files, test results and kn
 See PROGRESS.md. Last updated at the end of project setup.
 
 ## Latest handoff note
-Milestone 8 (bookings) is complete and tested. Start with step 1 in NEXT_STEPS.md (Milestone 9, account management). The student prefers small, easy steps, one at a time, short replies, and no viva talking points. Helper scripts are written for the student to download and run (for example bash ~/Downloads/script.sh from the project root), each tested in a temporary folder first and with a guard that stops it outside the project root. Never read or print server/.env or client/.env.
+Milestone 9 (account management) is complete and tested. Start with step 1 in NEXT_STEPS.md (Milestone 10, testing and bug fixing). The student prefers small, easy steps, one at a time, short replies, and no viva talking points. Helper scripts are written for the student to download and run (for example bash ~/Downloads/script.sh from the project root), each tested in a temporary folder first and with a guard that stops it outside the project root. Never read or print server/.env or client/.env.

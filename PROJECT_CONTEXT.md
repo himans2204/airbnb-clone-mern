@@ -145,3 +145,10 @@ Airbnb-inspired booking platform, built as a B.Tech CSE capstone (Module 8). The
 - The date filter in the search (Milestone 7) uses these bookings.
 - Client: components/BookingBox.jsx (on the property page: login prompt, own-property message, dates, guests, nights and total, server errors), components/BookingItem.jsx, hooks/useApiData.js (loads a list and tracks loading and error), and the Dashboard sections My bookings, Bookings on my properties and My listings.
 - server/scripts/testBookings.sh checks all of this. Run it inside server/ while the server is running: bash scripts/testBookings.sh
+
+## Account management
+- PUT /api/auth/me (protected) changes the name and/or the email. Values must be text, the name cannot be empty, the email must look like an email and must not belong to another user (400 otherwise). The role cannot be changed here, and the password is never returned. The response is { id, name, email, role } without a token, because the token only holds the user id and stays valid.
+- PUT /api/auth/password (protected) needs currentPassword and newPassword (at least 6 characters, different from the current one). A wrong current password returns 400, not 401. The new password is set with user.save(), so the User model's pre-save hook hashes it.
+- POST /api/auth/register now also rejects an email that does not look like an email.
+- Client: pages/Account.jsx has a form for name and email and a form for the password (the new password is typed twice). AuthProvider has updateUser(newData), which merges the new data into the user, saves it in localStorage and updates the state, so the Navbar shows the new name straight away. The route /dashboard/account is inside ProtectedRoute and the Navbar has an Account link.
+- server/scripts/testAccount.sh checks the API. Run it inside server/ while the server is running: bash scripts/testAccount.sh

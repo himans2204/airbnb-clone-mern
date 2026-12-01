@@ -11,7 +11,8 @@ const guestLinks = [
 
 const userLinks = [
   { to: '/', label: 'Home' },
-  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/dashboard', label: 'Dashboard', end: true },
+  { to: '/dashboard/account', label: 'Account' },
 ];
 
 function Navbar() {
@@ -41,7 +42,7 @@ function Navbar() {
 
         <div className="hidden items-center gap-2 md:flex">
           {links.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.to === '/'} className={linkClass}>
+            <NavLink key={link.to} to={link.to} end={link.to === '/' || link.end} className={linkClass}>
               {link.label}
             </NavLink>
           ))}
@@ -72,7 +73,7 @@ function Navbar() {
             <NavLink
               key={link.to}
               to={link.to}
-              end={link.to === '/'}
+              end={link.to === '/' || link.end}
               className={linkClass}
               onClick={() => setMenuOpen(false)}
             >
